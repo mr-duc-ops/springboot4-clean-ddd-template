@@ -1,0 +1,29 @@
+# ==============================================================================
+# Development Dockerfile for Spring Boot
+# Supports DevTools Hot Reloading & Source Code Mounts
+# ==============================================================================
+FROM maven:3.9.6-eclipse-temurin-21-alpine
+
+WORKDIR /workspace
+
+# Install system dependencies (curl for healthchecks, git)
+RUN apk add --no-cache curl git
+
+# Cache dependencies
+COPY pom.xml .
+RUN mvn dependency:go-offline -B
+
+# We copy the rest of the workspace. During development, this will be overridden
+# by the volume mount, but copy here so the container can start without a mount.
+COPY src ./src
+
+# Expose server port and DevTools remote port
+EXPOSE 8080
+EXPOSE 35729
+
+# Enable devtools livereload and configure Spring Boot to watch files
+ENV SPRING_DEVTOOLS_RESTART_ENABLED="true" \
+    SPRING_DEVTOOLS_LIVERELOAD_ENABLED="true"
+
+# Execute Spring Boot application in development mode
+CMD ["mvn", "spring-boot:run"]

@@ -1,0 +1,33 @@
+version: "3.8"
+
+services:
+  # ----------------------------------------------------------------------------
+  # Database Dev Override
+  # Exposes PostgreSQL to local machine for management
+  # ----------------------------------------------------------------------------
+  db:
+    ports:
+      - "5432:5432" # Open for external connection (DBeaver, pgAdmin) during development
+    restart: "no"
+
+  # ----------------------------------------------------------------------------
+  # Application Dev Override
+  # Uses development JRE/JDK, mounts sources for livereload/hot reload
+  # ----------------------------------------------------------------------------
+  app:
+    build:
+      context: .
+      dockerfile: deployment/docker/Dockerfile.dev
+    ports:
+      - "8080:8080" # Exposed directly for API testing
+      - "35729:35729" # Exposed for livereload
+    volumes:
+      - .:/workspace
+      - ~/.m2:/root/.m2 # Cache local maven dependencies across container restarts
+    environment:
+      # Dev configurations overrides
+      APP_JWT_COOKIE_SECURE: "false" # Turn off HTTPS-only cookie for dev (localhost)
+      H2_CONSOLE_ENABLED: "true"
+      SPRING_DEVTOOLS_RESTART_ENABLED: "true"
+      SPRING_DEVTOOLS_LIVERELOAD_ENABLED: "true"
+    restart: "no"

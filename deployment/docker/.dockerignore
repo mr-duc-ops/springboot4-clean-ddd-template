@@ -1,0 +1,25 @@
+# Maven output
+**/target/
+**/*.jar
+**/*.war
+
+# Version Control
+.git/
+.gitignore
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+.settings/
+.project/
+.classpath/
+
+# Docker & Deployment Files
+docker-compose*.yml
+Dockerfile*
+.env*
+*.sh
+*.md
+backup/
+logs/

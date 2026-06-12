@@ -1,0 +1,47 @@
+version: "3.8"
+
+services:
+  # ----------------------------------------------------------------------------
+  # Database Hardened Production Config
+  # ----------------------------------------------------------------------------
+  db:
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '1.50'
+          memory: 1536M
+        reservations:
+          cpus: '0.50'
+          memory: 512M
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  # ----------------------------------------------------------------------------
+  # Application Hardened Production Config
+  # ----------------------------------------------------------------------------
+  app:
+    restart: unless-stopped
+    ports:
+      # Map container port 8080 to host's PUBLIC_APP_PORT (configured in .env)
+      # In production, this can also be bound to 127.0.0.1 (e.g. 127.0.0.1:8080:8080)
+      # to prevent public access, forcing traffic through a Reverse Proxy.
+      - "${PUBLIC_APP_PORT:-8080}:8080"
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 1024M
+        reservations:
+          cpus: '0.25'
+          memory: 512M
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "5"
+    environment:
+      APP_JWT_COOKIE_SECURE: "true" # Strictly require HTTPS/SSL in production!
